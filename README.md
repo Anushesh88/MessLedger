@@ -31,7 +31,7 @@ Claude reaches a connector from Anthropic's cloud, so `localhost` won't work the
 
 **claude.ai and Claude Desktop**
 1. Open Plugins (Customize > Connectors in some accounts) and choose Add > Add custom connector.
-2. Paste `https://YOUR-HOST/mcp/mlk_demo_sahyadri_7f3a91c25e` and leave the OAuth fields empty.
+2. Paste `https://messledger-demo.onrender.com/mcp/mlk_demo_sahyadri_7f3a91c25e` and leave the OAuth fields empty.
 3. In a new chat, ask: "Log lunch today for 90000 00001 in MessLedger."
 
 The token sits in the link because the header field in that form is still a limited beta. Treat the link like a password. The server keeps it out of its own logs, and it can be revoked. OAuth is the right replacement before real customers.
@@ -138,6 +138,8 @@ See `backend/.env.example`. The app reads real environment variables and does no
 | `MESSLEDGER_MCP_TOKEN` | none | stdio only |
 
 ## Render demo deployment
+
+Live dashboard: <https://messledger-demo.onrender.com>. Choose **Explore with demo data** to open the shared sample account.
 
 The root `render.yaml` describes a Node web service with a 1 GB persistent disk for SQLite. It uses Render's assigned public URL for pass and MCP links. The service and disk require a paid Render plan; review the current price in Render before creating the service. This is a shared demo with fictional seed data, not a production setup for real subscriber information.
 
