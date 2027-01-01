@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+/// A hostel, PG, mess or tiffin business. Every row below belongs to exactly one.
+model MessOperator {
+  id           String              @id @default(cuid())
+  name         String
+  email        String              @unique
+  passwordHash String
+  isDemo       Boolean             @default(false)
+  createdAt    DateTime            @default(now())
+  sessions     Session[]
+  mcpTokens    McpToken[]
+  subscribers  Subscriber[]
+  entries      MealLedgerEntry[]
+  idempotency  IdempotencyRecord[]
+}
+
+/// Web login. Only the SHA-256 of the cookie value is stored.
+model Session {
+  tokenHash  String       @id
+  operatorId String
+  expiresAt  DateTime
+  operator   MessOperator @relation(fields: [operatorId], references: [id])
+}
+
+/// One MCP connection. Only the SHA-256 of the token is stored.
+model McpToken {
+  id         String       @id @default(cuid())
+  operatorId String
+  label      String
+  tokenHash  String       @unique
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime     @default(now())
+  operator   MessOperator @relation(fields: [operatorId], references: [id])
+}
+
+model Subscriber {
+  id          String            @id @default(cuid())
+  operatorId  String
+  name        String
+  handle      String
+  planName    String
+  mealsPerDay Int               @default(2)
+  status      String            @default("ACTIVE")
+  notes       String            @default("")
+  source      String
+  passToken   String            @unique
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  operator    MessOperator      @relation(fields: [operatorId], references: [id])
+  cycles      BillingCycle[]
+  entries     MealLedgerEntry[]
+
+  @@unique([operatorId, handle])
+}
+
+model BillingCycle {
+  id              String            @id @default(cuid())
+  subscriberId    String
+  label           String
+  startDate       String
+  endDate         String
+  amountDuePaise  Int               @default(0)
+  amountPaidPaise Int               @default(0)
+  createdAt       DateTime          @default(now())
+  subscriber      Subscriber        @relation(fields: [subscriberId], references: [id])
+  entries         MealLedgerEntry[]
+
+  @@unique([subscriberId, startDate])
+  @@index([label])
+}
+
+/// Append only. SQL triggers reject UPDATE and DELETE, so a mistake is fixed
+/// by a reversal row that points at the original.
+model MealLedgerEntry {
+  id              String            @id @default(cuid())
+  operatorId      String
+  subscriberId    String
+  cycleId         String
+  type            String
+  mealType        String?
+  deltaCredits    Int
+  note            String            @default("")
+  source          String
+  occurredAt      DateTime
+  createdAt       DateTime          @default(now())
+  reversesEntryId String?           @unique
+  operator        MessOperator      @relation(fields: [operatorId], references: [id])
+  subscriber      Subscriber        @relation(fields: [subscriberId], references: [id])
+  cycle           BillingCycle      @relation(fields: [cycleId], references: [id])
+  reverses        MealLedgerEntry?  @relation("Reversal", fields: [reversesEntryId], references: [id])
+  reversedBy      MealLedgerEntry?  @relation("Reversal")
+
+  @@index([subscriberId, occurredAt])
+  @@index([cycleId])
+}
+
+/// First writer wins. A retry with the same key gets the stored response back.
+model IdempotencyRecord {
+  operatorId  String
+  key         String
+  tool        String
+  requestHash String
+  response    String       @default("")
+  createdAt   DateTime     @default(now())
+  operator    MessOperator @relation(fields: [operatorId], references: [id])
+
+  @@id([operatorId, key])
+}
