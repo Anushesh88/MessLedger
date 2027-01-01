@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: messledger-demo
+    runtime: node
+    plan: 0.5c-512mb
+    branch: main
+    rootDir: backend
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    disk:
+      name: messledger-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: DATABASE_URL
+        value: file:/var/data/messledger.db
+      - key: SEED_DEMO
+        value: "true"

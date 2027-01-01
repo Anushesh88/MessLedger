@@ -137,6 +137,10 @@ See `backend/.env.example`. The app reads real environment variables and does no
 | `TRUST_PROXY_HOPS` | `1` | number of proxies in front |
 | `MESSLEDGER_MCP_TOKEN` | none | stdio only |
 
+## Render demo deployment
+
+The root `render.yaml` describes a Node web service with a 1 GB persistent disk for SQLite. It uses Render's assigned public URL for pass and MCP links. The service and disk require a paid Render plan; review the current price in Render before creating the service. This is a shared demo with fictional seed data, not a production setup for real subscriber information.
+
 ## Zero-AI checklist
 
 - [x] No AI SDK in `package.json` or anywhere in the locked dependency tree

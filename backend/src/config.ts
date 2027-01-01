@@ -6,7 +6,7 @@ export const config = {
   host: env.HOST ?? "0.0.0.0",
   databaseUrl: env.DATABASE_URL ?? "file:./data/messledger.db",
   /** Public origin, used for pass links and the MCP URL. No trailing slash. */
-  publicBaseUrl: (env.PUBLIC_BASE_URL ?? `http://localhost:${port}`).replace(/\/+$/, ""),
+  publicBaseUrl: (env.PUBLIC_BASE_URL ?? env.RENDER_EXTERNAL_URL ?? `http://localhost:${port}`).replace(/\/+$/, ""),
   seedDemo: (env.SEED_DEMO ?? "true") === "true",
   demoEmail: env.DEMO_EMAIL ?? "demo@messledger.app",
   demoPassword: env.DEMO_PASSWORD ?? "mess-demo-2026",
