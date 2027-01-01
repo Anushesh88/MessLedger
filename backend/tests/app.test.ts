@@ -169,6 +169,38 @@ describe("MCP", () => {
 });
 
 describe("web edits", () => {
+  it("serves the dashboard and the subscriber pass page", async () => {
+    const dashboard = await fetch(base);
+    expect(dashboard.status).toBe(200);
+    expect(await dashboard.text()).toContain("Your subscriber ledger");
+    expect((await fetch(`${base}/assets/dashboard.js`)).status).toBe(200);
+
+    const pass = await fetch(`${base}/pass/pass-page-test-token`);
+    expect(pass.status).toBe(200);
+    expect(pass.headers.get("x-robots-tag")).toBe("noindex");
+    expect(pass.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(await pass.text()).toContain("MEAL CREDITS REMAINING");
+  });
+
+  it("records one meal from the authenticated dashboard and safely replays retries", async () => {
+    const { data } = await call("create_subscriber", newSub("dashboard-meal-1"));
+    const path = `/api/subscribers/${data.subscriber.id}/meals`;
+    const payload = {
+      meal_type: "LUNCH",
+      occurred_at: `${today()}T13:10:00+05:30`,
+      idempotency_key: "dashboard-meal-1",
+    };
+
+    expect((await web("POST", path, payload, "")).status).toBe(401);
+    const first = await web("POST", path, payload);
+    expect(first.status).toBe(201);
+    expect(first.body).toMatchObject({ replayed: false, subscriber: { balance_credits: 59 }, entry: { source: "WEB", delta_credits: -1 } });
+
+    const retry = await web("POST", path, payload);
+    expect(retry.status).toBe(200);
+    expect(retry.body).toMatchObject({ replayed: true, subscriber: { balance_credits: 59 } });
+  });
+
   it("edits a Claude-created subscriber and shows it on the public pass", async () => {
     const { data } = await call("create_subscriber", newSub("pass-1", { amount_due_inr: 3200 }));
     const meal = await call("log_meal_event", { subscriber_id_or_handle: "pass-1", meal_type: "LUNCH", delta_credits: -2, occurred_at: today(), source_note: "private note", idempotency_key: "pass-key-1" });

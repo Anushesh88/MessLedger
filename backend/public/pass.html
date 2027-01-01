@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Meal pass — MessLedger</title>
+    <link rel="stylesheet" href="/assets/styles.css">
+    <script src="/assets/pass.js" defer></script>
+  </head>
+  <body class="pass-body">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="MessLedger home">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>MessLedger</span>
+      </a>
+      <span class="pass-label">MEAL PASS</span>
+    </header>
+    <main class="pass-main">
+      <section id="passLoading" class="pass-state panel">
+        <span class="loading-mark" aria-hidden="true"></span>
+        <p>Loading your pass…</p>
+      </section>
+      <section id="passError" class="pass-state panel hidden" role="alert">
+        <span class="error-mark" aria-hidden="true">!</span>
+        <p class="eyebrow">PASS UNAVAILABLE</p>
+        <h1>This link isn’t active</h1>
+        <p id="passErrorMessage" class="muted">Ask your mess operator for a new pass link.</p>
+        <a class="button button-secondary" href="/">Go to MessLedger</a>
+      </section>
+      <article id="passCard" class="pass-card-page hidden">
+        <div class="pass-card-top">
+          <div>
+            <p class="eyebrow">MEAL PASS</p>
+            <h1 id="subscriberName"></h1>
+            <p id="operatorName" class="pass-operator"></p>
+          </div>
+          <span id="statusBadge" class="status-badge"></span>
+        </div>
+        <div class="pass-balance">
+          <span class="metric-label">MEAL CREDITS REMAINING</span>
+          <strong id="balanceValue">—</strong>
+          <span id="lowBalanceMessage" class="low-balance-note hidden">Your balance is running low. Please check with your mess.</span>
+        </div>
+        <div class="pass-plan-row">
+          <span class="metric-label">PLAN</span>
+          <strong id="planName"></strong>
+        </div>
+        <div class="pass-cycle">
+          <div>
+            <span class="metric-label">BILLING CYCLE</span>
+            <strong id="cycleDates"></strong>
+          </div>
+          <div>
+            <span class="metric-label">PAYMENT PENDING</span>
+            <strong id="amountPending"></strong>
+          </div>
+        </div>
+        <div class="pass-activity-heading">
+          <div>
+            <h2>Recent activity</h2>
+            <p class="muted">Latest meal and credit changes.</p>
+          </div>
+          <a id="downloadActivity" class="button button-quiet button-small" href="#">Download CSV</a>
+        </div>
+        <div id="passActivity" class="pass-activity"></div>
+        <p id="passUpdated" class="pass-updated"></p>
+      </article>
+    </main>
+    <footer class="site-footer pass-footer">
+      <span>MessLedger</span>
+      <span>This pass shows only the information shared by your mess.</span>
+    </footer>
+  </body>
+</html>

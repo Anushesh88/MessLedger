@@ -35,6 +35,12 @@ const Adjustment = z.union([
   z.strictObject({ delta_credits: nonZero, reason }),
   z.strictObject({ target_balance: z.number().int().min(-1000).max(2000), reason }),
 ]);
+const Meal = z.strictObject({
+  meal_type: z.enum(["BREAKFAST", "LUNCH", "DINNER"]),
+  occurred_at: z.string().trim().min(10).max(40),
+  source_note: z.string().trim().max(200).default(""),
+  idempotency_key: z.string().trim().min(8).max(120),
+});
 
 type Authed = FastifyRequest & { operator: MessOperator };
 type IdParams = { id: string };
@@ -104,6 +110,17 @@ export function apiRoutes(app: FastifyInstance): void {
       return reply.code(201).send(r);
     });
     priv.get<{ Params: IdParams }>("/api/subscribers/:id", async (req) => ledger.subscriberDetail(op(req), req.params.id));
+    priv.post<{ Params: IdParams }>("/api/subscribers/:id/meals", async (req, reply) => {
+      const b = Meal.parse(req.body);
+      const result = await ledger.logMeal(op(req), {
+        ref: req.params.id,
+        mealType: b.meal_type,
+        deltaCredits: -1,
+        occurredAt: b.occurred_at,
+        note: b.source_note,
+      }, "WEB", b.idempotency_key);
+      return reply.code(result.replayed ? 200 : 201).send(result);
+    });
     priv.patch<{ Params: IdParams }>("/api/subscribers/:id", async (req) => {
       const { phone_or_handle, plan_name, meals_per_day, ...rest } = SubscriberPatch.parse(req.body);
       return ledger.updateSubscriber(op(req), req.params.id, {

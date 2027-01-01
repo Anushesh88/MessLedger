@@ -2,7 +2,7 @@
 
 A live meal-credit ledger for hostel messes, PGs and tiffin services. The operator talks to their own Claude or ChatGPT, it calls MessLedger over MCP, and MessLedger keeps the balance, the billing cycle and a live pass link for each subscriber. There is no AI inside the app.
 
-Status: backend and MCP server are done and tested. The web UI, deployment and the live end-to-end script come next.
+Status: backend, MCP server, starter operator dashboard and subscriber pass page are included. Deployment and a live end-to-end demo setup come next.
 
 ## Run it
 
@@ -12,12 +12,13 @@ Needs Node 22 or newer.
 cd backend
 npm ci
 npm run build
-npm start          # http://localhost:8080, creates the demo data on first boot
+npm start          # http://localhost:8080, creates demo data on first boot
 npm test
 npm run check:no-ai
 ```
 
 `npm run seed` prints the login and the MCP link. `npm run seed -- --reset` deletes the whole database first.
+Open `http://localhost:8080` for the operator dashboard. Select **Explore with demo data** to sign in, then open a subscriber and choose **Log 1 meal**. The returned pass link opens the subscriber's read-only pass page.
 
 | Demo | Value |
 |---|---|
@@ -113,6 +114,7 @@ With a session cookie:
 | `GET /api/me` | current operator |
 | `GET, POST /api/subscribers` | list (`?search=`) and create |
 | `GET, PATCH /api/subscribers/:id` | detail with entries and cycles; edit |
+| `POST /api/subscribers/:id/meals` | log one meal from the authenticated dashboard |
 | `POST /api/subscribers/:id/adjustments` | `{delta_credits, reason}` or `{target_balance, reason}` |
 | `POST /api/subscribers/:id/cycles` | renew |
 | `PATCH /api/subscribers/:id/cycles/:cycleId` | dates, amount due, amount paid |

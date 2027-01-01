@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>MessLedger — Operator desk</title>
+    <link rel="stylesheet" href="/assets/styles.css">
+    <script src="/assets/dashboard.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="MessLedger home">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>MessLedger</span>
+      </a>
+      <div id="accountBar" class="account-bar hidden">
+        <span id="operatorName" class="operator-name"></span>
+        <button id="logoutButton" class="button button-quiet" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="loginView" class="login-layout">
+        <div class="login-intro">
+          <p class="eyebrow">THE OPERATOR DESK</p>
+          <h1>Every meal,<br>accounted for.</h1>
+          <p class="intro-copy">A clear, live ledger for your mess. Your team can use this desk, or ask an MCP-connected assistant to do the bookkeeping.</p>
+          <div class="trust-note"><span class="status-dot"></span> Your balance comes from the ledger, not a guess.</div>
+        </div>
+        <div class="login-card">
+          <p class="eyebrow">WELCOME BACK</p>
+          <h2>Sign in to your mess</h2>
+          <form id="loginForm" class="form-stack">
+            <label for="emailInput">Email</label>
+            <input id="emailInput" name="email" type="email" autocomplete="username" required>
+            <label for="passwordInput">Password</label>
+            <input id="passwordInput" name="password" type="password" autocomplete="current-password" required>
+            <button class="button button-primary button-wide" type="submit">Sign in</button>
+          </form>
+          <div class="login-divider"><span>or</span></div>
+          <button id="demoLoginButton" class="button button-secondary button-wide" type="button">Explore with demo data</button>
+          <p id="loginMessage" class="message" role="status" aria-live="polite"></p>
+          <p class="fine-print">Demo mode uses shared sample data. Please don’t enter real customer information.</p>
+        </div>
+      </section>
+
+      <section id="dashboardView" class="dashboard hidden">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">OVERVIEW</p>
+            <h1>Your subscriber ledger</h1>
+            <p class="subheading">Balances update from every meal recorded by you or your assistant.</p>
+          </div>
+          <button id="refreshButton" class="button button-secondary" type="button">Refresh</button>
+        </div>
+
+        <div class="metric-grid" aria-label="Ledger overview">
+          <article class="metric-card">
+            <span class="metric-label">Subscribers</span>
+            <strong id="subscriberCount" class="metric-value">—</strong>
+            <span class="metric-foot">in this mess</span>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">Meal credits</span>
+            <strong id="creditCount" class="metric-value">—</strong>
+            <span class="metric-foot">remaining across subscribers</span>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">Need attention</span>
+            <strong id="lowCount" class="metric-value">—</strong>
+            <span class="metric-foot">at five credits or fewer</span>
+          </article>
+        </div>
+
+        <div class="workspace-grid">
+          <section class="panel roster-panel" aria-labelledby="rosterTitle">
+            <div class="panel-heading">
+              <div>
+                <h2 id="rosterTitle">Subscribers</h2>
+                <p class="muted">Choose someone to see their ledger.</p>
+              </div>
+              <span id="rosterCount" class="count-pill">0</span>
+            </div>
+            <form id="searchForm" class="search-row">
+              <label class="sr-only" for="searchInput">Search subscribers</label>
+              <input id="searchInput" type="search" placeholder="Search name, phone or plan">
+              <button class="button button-quiet" type="submit">Search</button>
+            </form>
+            <div id="rosterList" class="roster-list" aria-live="polite"></div>
+          </section>
+
+          <section id="detailPanel" class="panel detail-panel" aria-live="polite">
+            <div id="emptyDetail" class="empty-detail">
+              <span class="empty-icon" aria-hidden="true">↗</span>
+              <h2>Pick a subscriber</h2>
+              <p>Their current balance, billing cycle, recent activity and pass link will appear here.</p>
+            </div>
+            <div id="subscriberDetail" class="hidden"></div>
+          </section>
+        </div>
+        <p id="dashboardMessage" class="message page-message" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>MessLedger</span>
+      <span>One source of truth for every meal.</span>
+    </footer>
+  </body>
+</html>
